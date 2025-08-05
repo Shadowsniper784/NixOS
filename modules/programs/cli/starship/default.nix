@@ -71,11 +71,11 @@
           golang = {
             symbol = "go ";
           };
-          # hostname = {
-          #   ssh_only = false;
-          #   format = " on [$hostname](bold red)\n";
-          #   disabled = false;
-          # };
+          hostname = {
+            ssh_only = false;
+            format = " on [$hostname](bold red)\n";
+            disabled = false;
+          };
           lua = {
             symbol = "lua ";
           };

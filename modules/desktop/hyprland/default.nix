@@ -137,7 +137,7 @@
 
             follow_mouse = 1;
 
-            touchpad.natural_scroll = false;
+            touchpad.natural_scroll = true;
 
             tablet.output = "current";
 
