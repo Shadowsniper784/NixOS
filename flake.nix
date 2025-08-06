@@ -75,10 +75,20 @@
     overlays = import ./overlays {inherit inputs settings;};
     formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.alejandra);
     nixosConfigurations = {
-      Default = nixpkgs.lib.nixosSystem {
+      NixOS = nixpkgs.lib.nixosSystem {
         system = forAllSystems (system: system);
         specialArgs = {inherit self inputs outputs;} // settings;
-        modules = [./hosts/Default/configuration.nix];
+        modules = [./hosts/NixOS/configuration.nix];
+      };
+      Laptop = nixpkgs.lib.nixosSystem {
+        system = forAllSystems (system: system);
+        specialArgs = {inherit self inputs outputs;} // settings;
+        modules = [./hosts/Laptop/configuration.nix];
+      };
+      Desktop = nixpkgs.lib.nixosSystem {
+        system = forAllSystems (system: system);
+        specialArgs = {inherit self inputs outputs;} // settings;
+        modules = [./hosts/Desktop/configuration.nix];
       };
     };
   };
