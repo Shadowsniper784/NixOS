@@ -111,9 +111,9 @@
             "NIXPKGS_ALLOW_UNFREE,1"
           ];
           exec-once = [
-            #"[workspace 1 silent] ${terminal}"
-            #"[workspace 5 silent] ${browser}"
-            #"[workspace 6 silent] spotify"
+            "[workspace 1 silent] ${terminal}"
+            "[workspace 5 silent] ${browser}"
+            "[workspace 6 silent] spotify"
             #"[workspace special silent] ${browser} --private-window"
             #"[workspace special silent] ${terminal}"
 
