@@ -142,7 +142,7 @@
     loader = {
       efi.canTouchEfiVariables = true;
       efi.efiSysMountPoint = "/boot";
-      timeout = 0; # Display bootloader indefinitely until user selects OS
+      timeout = null; # Display bootloader indefinitely until user selects OS
       grub = {
         enable = true;
         device = "nodev";

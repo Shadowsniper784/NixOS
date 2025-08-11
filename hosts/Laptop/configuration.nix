@@ -50,7 +50,6 @@
   home-manager.sharedModules = [
     (_: {
       home.packages = with pkgs; [
-        # pokego # Overlayed
         # krita
         github-desktop
         # gimp
