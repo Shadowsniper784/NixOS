@@ -41,6 +41,9 @@
       terminal = "kitty"; # kitty, alacritty, wezterm
       terminalFileManager = "yazi"; # yazi or lf
       theme = "catppuccin"; # catppuccin, dracula, rose-pine
+      sddmTheme = "purple_leaves"; # astronaut, black_hole, purple_leaves, jake_the_dog, hyprland_kath
+      wallpaper = "kurzgesagt"; # see modules/themes/wallpapers
+
 
       # System configuration
       videoDriver = "nvidia"; # CHOOSE YOUR GPU DRIVERS (nvidia, amdgpu or intel)
@@ -63,19 +66,19 @@
     formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.alejandra);
     nixosConfigurations = {
       NixOS = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
+        system = forAllSystems (system: system);
         specialArgs = {inherit self inputs outputs;} // settings;
-        modules = [./hosts/NixOS/configuration.nix ./modules/themes];
+        modules = [./hosts/NixOS/configuration.nix];
       };
       Laptop = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
+        system = forAllSystems (system: system);
         specialArgs = {inherit self inputs outputs;} // settings;
-        modules = [./hosts/Laptop/configuration.nix ./modules/themes];
+        modules = [./hosts/Laptop/configuration.nix];
       };
       Desktop = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
+        system = forAllSystems (system: system);
         specialArgs = {inherit self inputs outputs;} // settings;
-        modules = [./hosts/Desktop/configuration.nix ./modules/themes];
+        modules = [./hosts/Desktop/configuration.nix];
       };
     };
   };
