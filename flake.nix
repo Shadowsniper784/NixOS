@@ -25,18 +25,6 @@
       url = "github:yokoffing/Betterfox";
       flake = false;
     };
-    thunderbird-catppuccin = {
-      url = "github:catppuccin/thunderbird";
-      flake = false;
-    };
-    zen-browser = {
-      url = "github:maximoffua/zen-browser.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    nvchad4nix = {
-      url = "github:nix-community/nix4nvchad";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs = {
@@ -52,8 +40,7 @@
       browser = "firefox"; # firefox, floorp, zen
       terminal = "kitty"; # kitty, alacritty, wezterm
       terminalFileManager = "yazi"; # yazi or lf
-      sddmTheme = "purple_leaves"; # astronaut, black_hole, purple_leaves, jake_the_dog, hyprland_kath
-      wallpaper = "kurzgesagt"; # see modules/themes/wallpapers
+      theme = "catppuccin"; # catppuccin, dracula, rose-pine
 
       # System configuration
       videoDriver = "nvidia"; # CHOOSE YOUR GPU DRIVERS (nvidia, amdgpu or intel)
@@ -76,19 +63,19 @@
     formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.alejandra);
     nixosConfigurations = {
       NixOS = nixpkgs.lib.nixosSystem {
-        system = forAllSystems (system: system);
+        system = "x86_64-linux";
         specialArgs = {inherit self inputs outputs;} // settings;
-        modules = [./hosts/NixOS/configuration.nix];
+        modules = [./hosts/NixOS/configuration.nix ./modules/themes];
       };
       Laptop = nixpkgs.lib.nixosSystem {
-        system = forAllSystems (system: system);
+        system = "x86_64-linux";
         specialArgs = {inherit self inputs outputs;} // settings;
-        modules = [./hosts/Laptop/configuration.nix];
+        modules = [./hosts/Laptop/configuration.nix ./modules/themes];
       };
       Desktop = nixpkgs.lib.nixosSystem {
-        system = forAllSystems (system: system);
+        system = "x86_64-linux";
         specialArgs = {inherit self inputs outputs;} // settings;
-        modules = [./hosts/Desktop/configuration.nix];
+        modules = [./hosts/Desktop/configuration.nix ./modules/themes];
       };
     };
   };
