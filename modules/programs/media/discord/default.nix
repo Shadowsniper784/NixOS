@@ -110,7 +110,7 @@
           LastFMRichPresence.enabled = false;
           LoadingQuotes.enabled = false;
           MemberCount.enabled = true;
-          MentionAvatars.enabled = true;
+          MentionAvatars.enabled = false;
           MessageClickActions.enabled = false;
           MessageLatency.enabled = false;
           MessageLinkEmbeds.enabled = true;

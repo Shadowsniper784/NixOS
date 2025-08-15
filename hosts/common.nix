@@ -115,6 +115,7 @@
   #   package = pkgs.scx.rustscheds;
   #   scheduler = "scx_lavd"; # https://github.com/sched-ext/scx/blob/main/scheds/rust/README.md
   # };
+  virtualisation.docker.enable = true;
 
   # Bootloader.
   boot = {
@@ -299,11 +300,7 @@
     pkgs.kdePackages.qtsvg
     pkgs.kdePackages.qtmultimedia
     pkgs.kdePackages.qtvirtualkeyboard
-    fprintd
-    cmake
-    nss
     # libsForQt5.qt5.qtgraphicaleffects
-
     # devenv
     # devbox
     # shellify

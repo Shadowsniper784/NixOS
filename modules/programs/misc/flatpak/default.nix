@@ -5,6 +5,7 @@ let
   # 1. Declare the Flatpaks you *want* on your system
   desiredFlatpaks = [
     "org.vinegarhq.Sober"
+    "io.mrarm.mcpelauncher"
   ];
 in {
     services.flatpak.enable = true;
