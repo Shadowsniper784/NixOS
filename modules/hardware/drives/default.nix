@@ -1,6 +1,3 @@
 {...}: {
-  imports = [
-    ./games.nix
-    ./work.nix
-  ];
+  imports = [];
 }
