@@ -33,6 +33,7 @@
       "libvirtd"
       "video"
       "audio"
+      "docker"
     ];
   };
 

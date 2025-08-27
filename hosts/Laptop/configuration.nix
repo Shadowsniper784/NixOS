@@ -43,7 +43,8 @@
     ../../modules/programs/misc/thunar
     ../../modules/programs/misc/lact # GPU fan, clock and power configuration
     # ../../modules/programs/misc/nix-ld
-    # ../../modules/programs/misc/virt-manager
+    ../../modules/programs/misc/virt-manager
+    ../../modules/programs/misc/wireshark
   ];
 
   # Home-manager config
