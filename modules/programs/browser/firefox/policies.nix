@@ -48,8 +48,8 @@
   HardwareAcceleration = true;
   ManualAppUpdateOnly = true;
   NoDefaultBookmarks = false;
-  OfferToSaveLogins = false;
-  PasswordManagerEnabled = false;
+  OfferToSaveLogins = true;
+  PasswordManagerEnabled = true;
   PictureInPicture = {
     Enabled = true;
   };

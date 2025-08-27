@@ -6,6 +6,7 @@ let
   desiredFlatpaks = [
     "org.vinegarhq.Sober"
     "io.mrarm.mcpelauncher"
+    "org.vinegarhq.Vinegar"
   ];
 in {
     services.flatpak.enable = true;
