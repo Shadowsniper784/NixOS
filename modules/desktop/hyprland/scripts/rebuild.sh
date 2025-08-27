@@ -30,20 +30,18 @@ currentUser=$(logname)
 # replace username variable in flake.nix with $USER
 sudo sed -i -e "s/username = \".*\"/username = \"$currentUser\"/" "$flake/flake.nix"
 
-if [ -f "/etc/nixos/hardware-configuration.nix" ]; then
-  cat "/etc/nixos/hardware-configuration.nix" | sudo tee "$flake/hosts/Default/hardware-configuration.nix" >/dev/null
-elif [ -f "/etc/nixos/hosts/Default/hardware-configuration.nix" ]; then
-  cat "/etc/nixos/hosts/Default/hardware-configuration.nix" | sudo tee "$flake/hosts/Default/hardware-configuration.nix" >/dev/null
-else
-  # read -p "No hardware config found, generate another? (Y/n): " confirm
-  # if [[ "$confirm" =~ ^[nN]$ ]]; then
-  #   echo "Aborted."
-  #   exit 1
-  # fi
-  sudo nixos-generate-config --show-hardware-config >"$flake/hosts/Default/hardware-configuration.nix"
-fi
+generate_nixos_hw_config() {
+  local host="$1"
+  local target="$flake/hosts/$host/hardware-configuration.nix"
+  sudo mkdir -p "$(dirname "$target")"
+  sudo nixos-generate-config --show-hardware-config > "$target"
+  sudo git -C "$flake" add "hosts/$host/hardware-configuration.nix"
+  echo -e "${GREEN}Generated hardware config for host '$host' at $target${NC}"
+}
 
-sudo git -C "$flake" add hosts/Default/hardware-configuration.nix
+
+generate_nixos_hw_config "NixOS"
+generate_nixos_hw_config "$HOSTNAME"
 
 # nh os switch "$flake"
 sudo nixos-rebuild switch --flake "$flake"
