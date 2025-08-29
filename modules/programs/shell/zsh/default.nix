@@ -31,7 +31,6 @@
           plugins = [
             "git"
             "gitignore"
-            "z"
           ];
         };
         initContent = ''
@@ -224,6 +223,14 @@
           # webdir = "cd /mnt/work/dev/Website/";
         };
       };
+
+      programs.fzf.enableZshIntegration = true;
+      programs.zoxide = {
+        enable = true;
+        enableZshIntegration = true;
+        options = ["--cmd cd"];
+      };
     })
   ];
+
 }
