@@ -6,16 +6,16 @@
   terminalFileManager,
   kbdLayout,
   kbdVariant,
+  topbar,
   ...
 }: {
   imports = [
     ../../themes/Catppuccin # Catppuccin GTK and QT themes
-    ./programs/waybar
     ./programs/wlogout
     ./programs/rofi
     ./programs/hypridle
     ./programs/hyprlock
-    ./programs/swaync
+    ./programs/${topbar} # waybar or hyprpanel
     # ./programs/dunst
   ];
 
@@ -60,7 +60,6 @@
         pamixer
         pavucontrol
         playerctl
-        waybar
         wtype
         wl-clipboard
         xdotool
@@ -117,8 +116,7 @@
             #"[workspace special silent] ${browser} --private-window"
             #"[workspace special silent] ${terminal}"
 
-            "waybar"
-            "swaync"
+            "${if topbar == "waybar" then "waybar &" else "hyprpanel &"}"
             "nm-applet --indicator"
             "wl-clipboard-history -t"
             "${getExe' pkgs.wl-clipboard "wl-paste"} --type text --watch cliphist store" # clipboard store text data
@@ -178,14 +176,6 @@
             "blur, rofi"
             "ignorezero, rofi"
             "ignorealpha 0.7, rofi"
-
-            "blur, swaync-control-center"
-            "blur, swaync-notification-window"
-            "ignorezero, swaync-control-center"
-            "ignorezero, swaync-notification-window"
-            "ignorealpha 0.7, swaync-control-center"
-            # "ignorealpha 0.8, swaync-notification-window"
-            # "dimaround, swaync-control-center"
           ];
           animations = {
             enabled = true;
@@ -376,7 +366,6 @@
               "ALT, return, fullscreen" # toggle the window on focus to fullscreen
               "$mainMod ALT, L, exec, hyprlock" # lock screen
               "$mainMod, backspace, exec, pkill -x wlogout || wlogout -b 4" # logout menu
-              "$CONTROL, ESCAPE, exec, pkill waybar || waybar" # toggle waybar
 
               # Applications/Programs
               "$mainMod, Return, exec, $term"
@@ -395,8 +384,6 @@
               # "$mainMod, tab, exec, pkill -x rofi || ${./scripts/rofi.sh} window" # switch between desktop applications
               # "$mainMod, R, exec, pkill -x rofi || ${./scripts/rofi.sh} file" # brrwse system files
               "$mainMod ALT, K, exec, ${./scripts/keyboardswitch.sh}" # change keyboard layout
-              "$mainMod SHIFT, N, exec, swaync-client -t -sw" # swayNC panel
-              "$mainMod SHIFT, Q, exec, swaync-client -t -sw" # swayNC panel
               "$mainMod, G, exec, ${./scripts/rofi.sh} games" # game launcher
               "$mainMod ALT, G, exec, ${./scripts/gamemode.sh}" # disable hypr effects for gamemode
               "$mainMod, V, exec, ${./scripts/ClipManager.sh}" # Clipboard Manager

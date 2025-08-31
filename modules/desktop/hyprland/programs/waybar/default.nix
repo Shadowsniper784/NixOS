@@ -1,4 +1,5 @@
 {pkgs, ...}: {
+  imports = [../swaync];
   fonts.packages = with pkgs.nerd-fonts; [jetbrains-mono];
   home-manager.sharedModules = [
     (_: {
