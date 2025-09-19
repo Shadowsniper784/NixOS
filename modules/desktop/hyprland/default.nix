@@ -11,11 +11,12 @@
 }: {
   imports = [
     ../../themes/Catppuccin # Catppuccin GTK and QT themes
+    ./programs/waybar
     ./programs/wlogout
     ./programs/rofi
     ./programs/hypridle
     ./programs/hyprlock
-    ./programs/${topbar} # waybar or hyprpanel
+    ./programs/swaync
     # ./programs/dunst
   ];
 
@@ -116,14 +117,14 @@
             #"[workspace special silent] ${browser} --private-window"
             #"[workspace special silent] ${terminal}"
 
-            "${if topbar == "waybar" then "waybar &" else "hyprpanel &"}"
+            "${if topbar == "waybar" then "waybar & swaync" else "hyprpanel &"}"
             "nm-applet --indicator"
             "wl-clipboard-history -t"
-            "${getExe' pkgs.wl-clipboard "wl-paste"} --type text --watch cliphist store" # clipboard store text data
-            "${getExe' pkgs.wl-clipboard "wl-paste"} --type image --watch cliphist store" # clipboard store image data
-            "rm '$XDG_CACHE_HOME/cliphist/db'" # Clear clipboard
-            "${./scripts/batterynotify.sh}" # battery notification
-            # "${./scripts/autowaybar.sh}" # uncomment packages at the top
+            "${getExe' pkgs.wl-clipboard "wl-paste"} --type text --watch cliphist store"  # clipboard store text data
+            "${getExe' pkgs.wl-clipboard "wl-paste"} --type image --watch cliphist store"  # clipboard store image data
+            "rm '$XDG_CACHE_HOME/cliphist/db'"  # Clear clipboard
+            "${./scripts/batterynotify.sh}"  # battery notification
+            # "${./scripts/autowaybar.sh}"  # uncomment packages at the top
             "polkit-agent-helper-1"
             "pamixer --set-volume 50"
           ];
@@ -176,7 +177,15 @@
             "blur, rofi"
             "ignorezero, rofi"
             "ignorealpha 0.7, rofi"
-          ];
+          ] ++ (if topbar == "waybar" then [
+            "blur, swaync-control-center"
+            "blur, swaync-notification-window"
+            "ignorezero, swaync-control-center"
+            "ignorezero, swaync-notification-window"
+            "ignorealpha 0.7, swaync-control-center"
+            # "ignorealpha 0.8, swaync-notification-window",
+            # "dimaround, swaync-control-center"
+          ] else []);
           animations = {
             enabled = true;
             bezier = [
@@ -366,6 +375,8 @@
               "ALT, return, fullscreen" # toggle the window on focus to fullscreen
               "$mainMod ALT, L, exec, hyprlock" # lock screen
               "$mainMod, backspace, exec, pkill -x wlogout || wlogout -b 4" # logout menu
+              # "$CONTROL, ESCAPE, exec, pkill ${if waybar =="waybar" then "waybar" else "hyprpanel"} || waybar" # toggle waybar
+
 
               # Applications/Programs
               "$mainMod, Return, exec, $term"
@@ -468,7 +479,13 @@
               "$mainMod CTRL, S, movetoworkspacesilent, special"
               "$mainMod ALT, S, movetoworkspacesilent, special"
               "$mainMod, S, togglespecialworkspace,"
+              "${if topbar == "waybar" then "$mainMod ALT, X, exec, pkill -x waybar || pkill -x swaync" else ""}"
             ]
+            # Swaync panel keybindings: only active if topbar is waybar
+            ++ (if topbar == "waybar" then [
+              "$mainMod SHIFT, N, exec, swaync-client -t -sw"  # swayNC panel
+              "$mainMod SHIFT, Q, exec, swaync-client -t -sw"  # swayNC panel
+            ] else [])
             ++ (builtins.concatLists (builtins.genList (x: let
                 ws = let
                   c = (x + 1) / 10;

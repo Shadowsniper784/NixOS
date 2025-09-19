@@ -23,7 +23,7 @@
             # asvetliakov.vscode-neovim
             # vscodevim.vim
             tamasfe.even-better-toml
-            leonardssh.vscord
+            #leonardssh.vscord
             ms-vsliveshare.vsliveshare
             #jnoortheen.nix-ide
             # redhat.vscode-yaml
@@ -82,7 +82,7 @@
 
             "editor.codeActionsOnSave" = {"source.organizeImports" = "explicit";};
             "editor.inlineSuggest.enabled" = true;
-            "editor.formatOnSave" = true;
+            "editor.formatOnSave" = false;
             # "editor.formatOnType" = true;
             "editor.formatOnPaste" = true;
 
