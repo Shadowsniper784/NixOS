@@ -109,16 +109,18 @@
           KeepCurrentChannel.enabled = false;
           LastFMRichPresence.enabled = false;
           LoadingQuotes.enabled = false;
-          MemberCount.enabled = true;
+          MemberCount.enabled = false;
           MentionAvatars.enabled = false;
           MessageClickActions.enabled = false;
           MessageLatency.enabled = false;
-          MessageLinkEmbeds.enabled = true;
+          MessageLinkEmbeds.enabled = false;
           # MessageLogger.enabled = false;
           MessageLogger = {
             enabled = true;
             logDeletes = true;
             collapseDeleted = false; # default: false
+            logEdits = false; # default: true
+            inlineEdits = false; # default: true
             ignoreBots = true; # default: false
             ignoreSelf = true; # default: false
           };
@@ -167,7 +169,7 @@
           ReadAllNotificationsButton.enabled = false;
           RelationshipNotifier.enabled = false;
           ReplaceGoogleSearch = {
-            enabled = false;
+            enabled = true;
             customEngineName = "Startpage";
             customEngineURL = "https://www.startpage.com/sp/search?prfe=c602752472dd4a3d8286a7ce441403da08e5c4656092384ed3091a946a5a4a4c99962d0935b509f2866ff1fdeaa3c33a007d4d26e89149869f2f7d0bdfdb1b51aa7ae7f5f17ff4a233ff313d&query=";
           };
@@ -179,19 +181,19 @@
           SecretRingToneEnabler.enabled = false;
           Summaries.enabled = false;
           SendTimestamps.enabled = false;
-          ServerInfo.enabled = true;
+          ServerInfo.enabled = false;
           ServerListIndicators.enabled = false;
           ShikiCodeblocks.enabled = false;
           ShowAllMessageButtons.enabled = false;
           ShowConnections.enabled = false;
           ShowHiddenChannels = {
-            enabled = true;
+            enabled = false;
             hideUnreads = true;
             showMode = 1;
           };
           ShowHiddenThings.enabled = true;
           ShowMeYourName.enabled = false;
-          ShowTimeoutDuration.enabled = true;
+          ShowTimeoutDuration.enabled = false;
           SilentMessageToggle.enabled = false;
           SilentTyping = {
             enabled = true;
@@ -205,7 +207,7 @@
           SpotifyShareCommands.enabled = false;
           StartupTimings.enabled = false;
           StickerPaste.enabled = false;
-          StreamerModeOnStream.enabled = true;
+          StreamerModeOnStream.enabled = false;
           SuperReactionTweaks.enabled = false;
           TextReplace.enabled = false;
           ThemeAttributes.enabled = false;
@@ -228,7 +230,7 @@
           VoiceDownload.enabled = false;
           VoiceMessages.enabled = false;
           VolumeBooster.enabled = false;
-          WhoReacted.enabled = true;
+          WhoReacted.enabled = false;
           XSOverlay.enabled = false;
           YoutubeAdblock.enabled = true;
           NoTrack.enabled = true;

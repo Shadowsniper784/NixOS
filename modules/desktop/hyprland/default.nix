@@ -6,7 +6,6 @@
   terminalFileManager,
   kbdLayout,
   kbdVariant,
-  topbar,
   ...
 }: {
   imports = [
@@ -61,6 +60,7 @@
         pamixer
         pavucontrol
         playerctl
+        waybar
         wtype
         wl-clipboard
         xdotool
@@ -111,32 +111,33 @@
             "NIXPKGS_ALLOW_UNFREE,1"
           ];
           exec-once = [
-            "[workspace 1 silent] ${terminal}"
-            "[workspace 5 silent] ${browser}"
-            "[workspace 6 silent] spotify"
+            #"[workspace 1 silent] ${terminal}"
+            #"[workspace 5 silent] ${browser}"
+            #"[workspace 6 silent] spotify"
             #"[workspace special silent] ${browser} --private-window"
             #"[workspace special silent] ${terminal}"
 
-            "${if topbar == "waybar" then "waybar & swaync" else "hyprpanel &"}"
+            "waybar"
+            "swaync"
             "nm-applet --indicator"
             "wl-clipboard-history -t"
-            "${getExe' pkgs.wl-clipboard "wl-paste"} --type text --watch cliphist store"  # clipboard store text data
-            "${getExe' pkgs.wl-clipboard "wl-paste"} --type image --watch cliphist store"  # clipboard store image data
-            "rm '$XDG_CACHE_HOME/cliphist/db'"  # Clear clipboard
-            "${./scripts/batterynotify.sh}"  # battery notification
-            # "${./scripts/autowaybar.sh}"  # uncomment packages at the top
+            "${getExe' pkgs.wl-clipboard "wl-paste"} --type text --watch cliphist store" # clipboard store text data
+            "${getExe' pkgs.wl-clipboard "wl-paste"} --type image --watch cliphist store" # clipboard store image data
+            "rm '$XDG_CACHE_HOME/cliphist/db'" # Clear clipboard
+            "${./scripts/batterynotify.sh}" # battery notification
+            # "${./scripts/autowaybar.sh}" # uncomment packages at the top
             "polkit-agent-helper-1"
             "pamixer --set-volume 50"
           ];
           input = {
             kb_layout = "${kbdLayout},ru";
             kb_variant = "${kbdVariant},";
-            repeat_delay = 300; # or 212
-            repeat_rate = 30;
+            repeat_delay = 275; # or 212
+            repeat_rate = 35;
 
             follow_mouse = 1;
 
-            touchpad.natural_scroll = true;
+            touchpad.natural_scroll = false;
 
             tablet.output = "current";
 
@@ -177,15 +178,15 @@
             "blur, rofi"
             "ignorezero, rofi"
             "ignorealpha 0.7, rofi"
-          ] ++ (if topbar == "waybar" then [
+
             "blur, swaync-control-center"
             "blur, swaync-notification-window"
             "ignorezero, swaync-control-center"
             "ignorezero, swaync-notification-window"
             "ignorealpha 0.7, swaync-control-center"
-            # "ignorealpha 0.8, swaync-notification-window",
+            # "ignorealpha 0.8, swaync-notification-window"
             # "dimaround, swaync-control-center"
-          ] else []);
+          ];
           animations = {
             enabled = true;
             bezier = [
@@ -225,13 +226,12 @@
             swallow_regex = "^(Alacritty|kitty)$";
             enable_swallow = true;
             vfr = true; # always keep on
-            vrr = 1; # enable variable refresh rate (0=off, 1=on, 2=fullscreen only)
+            vrr = 2; # enable variable refresh rate (0=off, 1=on, 2=fullscreen only, 3 = fullscreen games/media)
           };
           xwayland.force_zero_scaling = false;
-          gestures = {
-            workspace_swipe = true;
-            workspace_swipe_fingers = 3;
-          };
+          gesture = [
+            "3, horizontal, workspace"
+          ];
           dwindle = {
             pseudotile = true;
             preserve_split = true;
@@ -257,11 +257,12 @@
 
             # Can use FLOAT FLOAT for active and inactive or just FLOAT
             "opacity 0.80 0.80,class:^(kitty|alacritty|Alacritty|org.wezfurlong.wezterm)$"
+            "opacity 0.80 0.80,class:^(nvim-wrapper)$"
             "opacity 0.90 0.90,class:^(gcr-prompter)$" # keyring prompt
             "opacity 0.90 0.90,title:^(Hyprland Polkit Agent)$" # polkit prompt
             "opacity 1.00 1.00,class:^(firefox)$"
             "opacity 0.90 0.90,class:^(Brave-browser)$"
-            "opacity 0.80 0.80,class:^(thunar)$"
+            "opacity 0.80 0.80,class:^(org.gnome.Nautilus|thunar)$"
             "opacity 0.80 0.80,class:^(Steam)$"
             "opacity 0.80 0.80,class:^(steam)$"
             "opacity 0.80 0.80,class:^(steamwebhelper)$"
@@ -375,8 +376,7 @@
               "ALT, return, fullscreen" # toggle the window on focus to fullscreen
               "$mainMod ALT, L, exec, hyprlock" # lock screen
               "$mainMod, backspace, exec, pkill -x wlogout || wlogout -b 4" # logout menu
-              # "$CONTROL, ESCAPE, exec, pkill ${if waybar =="waybar" then "waybar" else "hyprpanel"} || waybar" # toggle waybar
-
+              "$CONTROL, ESCAPE, exec, pkill waybar || waybar" # toggle waybar
 
               # Applications/Programs
               "$mainMod, Return, exec, $term"
@@ -389,16 +389,19 @@
               "$CONTROL ALT, DELETE, exec, $term -e '${getExe pkgs.btop}'" # System Monitor
               "$mainMod CTRL, C, exec, hyprpicker --autocopy --format=hex" # Colour Picker
 
-              "$mainMod, A, exec, pkill -x rofi || ${./scripts/rofi.sh} drun" # launch desktop applications
-              "$mainMod, SPACE, exec, pkill -x rofi || ${./scripts/rofi.sh} drun" # launch desktop applications
-              "$mainMod, Z, exec, pkill -x rofi || ${./scripts/rofi.sh} emoji" # launch emoji picker
-              # "$mainMod, tab, exec, pkill -x rofi || ${./scripts/rofi.sh} window" # switch between desktop applications
-              # "$mainMod, R, exec, pkill -x rofi || ${./scripts/rofi.sh} file" # brrwse system files
+              "$mainMod, A, exec, launcher drun" # launch desktop applications
+              "$mainMod, SPACE, exec, launcher drun" # launch desktop applications
+              "$mainMod, Z, exec, launcher emoji" # launch emoji picker
+              "$mainMod SHIFT, T, exec, launcher tmux" # launch tmux sessions
+              "$mainMod, G, exec, launcher games" # game launcher
+              # "$mainMod, tab, exec, launcher window" # switch between desktop applications
+              # "$mainMod, R, exec, launcher file" # brrwse system files
               "$mainMod ALT, K, exec, ${./scripts/keyboardswitch.sh}" # change keyboard layout
-              "$mainMod, G, exec, ${./scripts/rofi.sh} games" # game launcher
+              "$mainMod SHIFT, N, exec, swaync-client -t -sw" # swayNC panel
+              "$mainMod SHIFT, Q, exec, swaync-client -t -sw" # swayNC panel
               "$mainMod ALT, G, exec, ${./scripts/gamemode.sh}" # disable hypr effects for gamemode
               "$mainMod, V, exec, ${./scripts/ClipManager.sh}" # Clipboard Manager
-              "$mainMod, M, exec, pkill -x rofi || ${./scripts/rofimusic.sh}" # online music
+              "$mainMod, M, exec, ${./scripts/rofimusic.sh}" # online music
 
               # Screenshot/Screencapture
               "$mainMod, P, exec, ${./scripts/screenshot.sh} s" # drag to snip an area / click on a window to print it
@@ -479,13 +482,7 @@
               "$mainMod CTRL, S, movetoworkspacesilent, special"
               "$mainMod ALT, S, movetoworkspacesilent, special"
               "$mainMod, S, togglespecialworkspace,"
-              "${if topbar == "waybar" then "$mainMod ALT, X, exec, pkill -x waybar || pkill -x swaync" else ""}"
             ]
-            # Swaync panel keybindings: only active if topbar is waybar
-            ++ (if topbar == "waybar" then [
-              "$mainMod SHIFT, N, exec, swaync-client -t -sw"  # swayNC panel
-              "$mainMod SHIFT, Q, exec, swaync-client -t -sw"  # swayNC panel
-            ] else [])
             ++ (builtins.concatLists (builtins.genList (x: let
                 ws = let
                   c = (x + 1) / 10;
@@ -505,7 +502,7 @@
         };
         extraConfig = ''
           binds {
-            workspace_back_and_forth = 1
+            workspace_back_and_forth = 0
             #allow_workspace_cycles=1
             #pass_mouse_when_bound=0
           }
@@ -516,7 +513,7 @@
           # 1080p-HDR monitor on the left, 4K-HDR monitor in the middle and 1080p vertical monitor on the right.
           monitor=desc:BNQ BenQ EW277HDR 99J01861SL0,preferred,-1920x0,1
           monitor=desc:BNQ BenQ EL2870U PCK00489SL0,preferred,0x0,2
-          monitor=desc:BNQ BenQ xl2420t 99D06760SL0,preferred,1920x0,1,transform,1 # 5 for fipped
+          monitor=desc:BNQ BenQ xl2420t 99D06760SL0,preferred,1920x-420,1,transform,1 # 5 for fipped
 
           # Binds workspaces to my monitors only (find desc with: hyprctl monitors)
           workspace=1,monitor:desc:BNQ BenQ EL2870U PCK00489SL0,default:true

@@ -22,6 +22,8 @@
   DisableProfileRefresh = false;
   DisableSafeMode = false;
   DisableTelemetry = true;
+  DisableFeedbackCommands = true;
+  DontCheckDefaultBrowser = true;
   DNSOverHTTPS = {
     Enabled = true;
   };
@@ -48,8 +50,8 @@
   HardwareAcceleration = true;
   ManualAppUpdateOnly = true;
   NoDefaultBookmarks = false;
-  OfferToSaveLogins = true;
-  PasswordManagerEnabled = true;
+  OfferToSaveLogins = false;
+  PasswordManagerEnabled = false;
   PictureInPicture = {
     Enabled = true;
   };

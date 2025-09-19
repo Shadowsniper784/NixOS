@@ -23,8 +23,6 @@
             # asvetliakov.vscode-neovim
             # vscodevim.vim
             tamasfe.even-better-toml
-            #leonardssh.vscord
-            ms-vsliveshare.vsliveshare
             #jnoortheen.nix-ide
             # redhat.vscode-yaml
             # vadimcn.vscode-lldb
@@ -82,7 +80,7 @@
 
             "editor.codeActionsOnSave" = {"source.organizeImports" = "explicit";};
             "editor.inlineSuggest.enabled" = true;
-            "editor.formatOnSave" = false;
+            "editor.formatOnSave" = true;
             # "editor.formatOnType" = true;
             "editor.formatOnPaste" = true;
 
@@ -101,6 +99,8 @@
             "editor.stickyScroll.enabled" = false; # Top code preview
             "editor.scrollbar.verticalScrollbarSize" = 2;
             "editor.scrollbar.horizontalScrollbarSize" = 2;
+            "editor.scrollbar.vertical" = "hidden";
+            "editor.scrollbar.horizontal" = "hidden";
             "workbench.layoutControl.enabled" = false;
 
             "editor.mouseWheelZoom" = true;

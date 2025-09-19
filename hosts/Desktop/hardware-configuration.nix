@@ -8,21 +8,30 @@
     [ (modulesPath + "/installer/scan/not-detected.nix")
     ];
 
-  boot.initrd.availableKernelModules = [ "xhci_pci" "ehci_pci" "ahci" "usbhid" "usb_storage" "sd_mod" ];
+  boot.initrd.availableKernelModules = [ "xhci_pci" "ahci" "uas" "usbhid" "usb_storage" "sd_mod" ];
   boot.initrd.kernelModules = [ ];
   boot.kernelModules = [ "kvm-intel" ];
   boot.extraModulePackages = [ ];
 
   fileSystems."/" =
-    { device = "/dev/disk/by-uuid/019f362c-a24f-4b72-b16d-2a552ad3fa32";
+    { device = "/dev/disk/by-uuid/fbc34cb6-f9ee-458f-af57-7332e4aa1805";
       fsType = "ext4";
     };
 
+  boot.initrd.luks.devices."luks-root".device = "/dev/disk/by-uuid/38a3a1c1-fc00-4531-8cbe-d5b58156a966";
+
   fileSystems."/boot" =
-    { device = "/dev/disk/by-uuid/CFC8-10E8";
+    { device = "/dev/disk/by-uuid/3CCB-7574";
       fsType = "vfat";
-      options = [ "fmask=0077" "dmask=0077" ];
+      options = [ "fmask=0022" "dmask=0022" ];
     };
+
+  fileSystems."/home" =
+    { device = "/dev/disk/by-uuid/d769aeb6-c4e7-454e-9015-a8163137a280";
+      fsType = "btrfs";
+    };
+
+  boot.initrd.luks.devices."luks-home".device = "/dev/disk/by-uuid/45cbaba1-6c60-4388-b7b6-bb8a5235e099";
 
   swapDevices = [ ];
 

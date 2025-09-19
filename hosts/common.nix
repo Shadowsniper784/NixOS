@@ -3,7 +3,6 @@
   outputs,
   pkgs,
   username,
-  editor,
   browser,
   terminal,
   locale,
@@ -33,7 +32,6 @@
       "libvirtd"
       "video"
       "audio"
-      "docker"
     ];
   };
 
@@ -60,13 +58,7 @@
           else "/home/${username}";
         stateVersion = "23.11"; # Please read the comment before changing.
         sessionVariables = {
-          EDITOR =
-    if editor == "vscode" then "code"
-    else if editor == "neovim" then "nvim"
-    else if editor == "nixvim" then "nvim"
-    else if editor == "nvchad" then "nvim"
-    else if editor == "emacs" then "emacs"
-    else "nano"; 
+          EDITOR = "nvim";
           BROWSER = browser;
           TERMINAL = terminal;
         };
@@ -86,22 +78,10 @@
           nix-prefetch-scripts
           ripgrep
           tldr
+          unrar
           unzip
         ];
       };
-    };
-  };
-
-  programs.git.enable = true;
-  programs.git.config = {
-    aliases = {
-      ci = "commit";
-      co = "checkout";
-      s = "status";
-    };
-    user = {
-      name = "Shadowsniper784";
-      email = "75751292+Shadowsniper784@users.noreply.github.com";
     };
   };
 
@@ -111,36 +91,20 @@
   services.gvfs.enable = true;
   services.udisks2.enable = true;
 
+  # Depends on system
   # services.scx = {
   #   enable = true;
   #   package = pkgs.scx.rustscheds;
   #   scheduler = "scx_lavd"; # https://github.com/sched-ext/scx/blob/main/scheds/rust/README.md
   # };
-  virtualisation.docker.enable = true;
 
   # Bootloader.
   boot = {
     tmp.cleanOnBoot = true;
-    plymouth = {
-      enable = true;
-      theme = "rings";
-      themePackages = with pkgs; [
-        (adi1090x-plymouth-themes.override {
-          selected_themes = ["rings"];
-        })
-      ];
-    };
-    consoleLogLevel = 3;
-    initrd.verbose = false;
-    kernelParams = [
-      "quiet"
-      "splash"
-      "boot.shell_on_fail"
-      "udev.log_priority=3"
-      "rd.systemd.show_status=auto"
-    ];
-
     kernelPackages = pkgs.linuxPackages_latest; # _latest, _zen, _xanmod_latest, _hardened, _rt, _OTHER_CHANNEL, etc.
+    kernelParams = [
+      "preempt=full" # lower latency but less throughput
+    ];
     loader = {
       efi.canTouchEfiVariables = true;
       efi.efiSysMountPoint = "/boot";
@@ -295,6 +259,7 @@
   environment.systemPackages = with pkgs; [
     killall
     lm_sensors
+    gnome-disk-utility
     jq
     bibata-cursors
     sddm-astronaut # Overlayed
@@ -302,27 +267,11 @@
     pkgs.kdePackages.qtmultimedia
     pkgs.kdePackages.qtvirtualkeyboard
     # libsForQt5.qt5.qtgraphicaleffects
+
     # devenv
     # devbox
     # shellify
   ];
-
-
-services.fprintd.enable = true;
-systemd.services.fprintd = {
-  wantedBy = [ "multi-user.target" ];
-  serviceConfig.Type = "simple";
-};
-
-security.pam.services.login.fprintAuth = true;
-
-  systemd.sleep.extraConfig = "SuspendState=freeze";
-  # Cooling management
-  services.thermald.enable = true;
-
-  # Allows for updating firmware via `fwupdmgr`.
-  services.fwupd.enable = true;
-
 
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.

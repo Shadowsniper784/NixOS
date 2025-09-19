@@ -1,5 +1,4 @@
 {pkgs, ...}: {
-  imports = [../swaync];
   fonts.packages = with pkgs.nerd-fonts; [jetbrains-mono];
   home-manager.sharedModules = [
     (_: {
@@ -75,7 +74,8 @@
             "custom/gpuinfo" = {
               exec = "${../../scripts/gpuinfo.sh}";
               return-type = "json";
-              format = " {}";
+              format = "{0}";
+              on-click = "${../../scripts/gpuinfo.sh} --toggle";
               interval = 5; # once every 5 seconds
               tooltip = true;
               max-length = 1000;
@@ -207,7 +207,8 @@
               # format-wifi = "󰤨 {essid}";
               format-ethernet = "󱘖 Wired";
               # format-ethernet = " {bandwidthDownBits}  {bandwidthUpBits}";
-              format-linked = "󱘖 {ifname} (No IP)";
+              format-linked = "󰤪 Secure";
+              # format-linked = "󱘖 {ifname} (No IP)";
               format-disconnected = "󰤮 Off";
               # format-disconnected = "󰤮 Disconnected";
               format-alt = "󰤨 {signalStrength}%";

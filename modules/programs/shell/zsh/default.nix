@@ -31,6 +31,7 @@
           plugins = [
             "git"
             "gitignore"
+            "z"
           ];
         };
         initContent = ''
@@ -78,42 +79,6 @@
                       fi
                   fi
               fi
-          }
-          function ex {
-           if [ -z "$1" ]; then
-              # display usage if no parameters given
-              echo "Usage: extract <path/file_name>.<zip|rar|bz2|gz|tar|tbz2|tgz|Z|7z|xz|ex|tar.bz2|tar.gz|tar.xz>"
-              echo "       extract <path/file_name_1.ext> [path/file_name_2.ext] [path/file_name_3.ext]"
-           else
-              for n in "$@"
-              do
-                if [ -f "$n" ] ; then
-                    case "''${n%,}" in
-                      *.cbt|*.tar.bz2|*.tar.gz|*.tar.xz|*.tbz2|*.tgz|*.txz|*.tar)
-                      ${pkgs.gnutar}/bin/tar xvf "$n"       ;;
-                      *.lzma)      unlzma ./"$n"      ;;
-                      *.bz2)       bunzip2 ./"$n"     ;;
-                      *.cbr|*.rar)       unrar x -ad ./"$n" ;;
-                      *.gz)        gunzip ./"$n"      ;;
-                      *.cbz|*.epub|*.zip)       unzip ./"$n"       ;;
-                      *.z)         uncompress ./"$n"  ;;
-                      *.7z|*.arj|*.cab|*.cb7|*.chm|*.deb|*.dmg|*.iso|*.lzh|*.msi|*.pkg|*.rpm|*.udf|*.wim|*.xar)
-                      ${pkgs.p7zip}/bin/7z x ./"$n"        ;;
-                      *.xz)        unxz ./"$n"        ;;
-                      *.exe)       cabextract ./"$n"  ;;
-                      *.cpio)      cpio -id < ./"$n"  ;;
-                      *.cba|*.ace)      unace x ./"$n"      ;;
-                      *)
-                      echo "Unsupported format"
-                      return 1
-                      ;;
-                    esac
-                else
-                    echo "'$n' - file does not exist"
-                    return 1
-                fi
-              done
-           fi
           }
 
           function fnew {
@@ -177,8 +142,8 @@
         shellAliases = {
           cls = "clear";
           tml = "tmux list-sessions";
-          attach = "tmux attach";
-          att = "tmux attach";
+          tma = "tmux attach";
+          tms = "tmux attach -t $(tmux ls -F '#{session_name}: #{session_path} (#{session_windows} windows)' | fzf | cut -d: -f1)";
           l = "${pkgs.eza}/bin/eza -lh  --icons=auto"; # long list
           ls = "${pkgs.eza}/bin/eza -1   --icons=auto"; # short list
           ll = "${pkgs.eza}/bin/eza -lha --icons=auto --sort=name --group-directories-first"; # long list all
@@ -191,17 +156,18 @@
           mv = "mv -iv";
           rm = "rm -vI";
           bc = "bc -ql";
-          mkdir = "mkdir -pv";
+          mkd = "mkdir -pv";
           tp = "${pkgs.trash-cli}/bin/trash-put";
           tpr = "${pkgs.trash-cli}/bin/trash-restore";
           grep = "grep --color=always";
+          pokemon = "pokego --random 1-8 --no-title";
 
           # Nixos
           list-gens = "sudo nix-env --list-generations --profile /nix/var/nix/profiles/system/";
           find-store-path = ''function { nix-shell -p $1 --command "nix eval -f \"<nixpkgs>\" --raw $1" }'';
           update-input = "nix flake update $@";
           rebuild = "${../../../desktop/hyprland/scripts/rebuild.sh}";
-          sysup = "sudo nixos-rebuild switch --flake ~/NixOS --upgrade-all --show-trace";
+          sysup = "sudo nixos-rebuild switch --flake ~/NixOS#Default --upgrade-all --show-trace";
 
           # Directory Shortcuts.
           dots = "cd ~/NixOS/";
@@ -223,14 +189,6 @@
           # webdir = "cd /mnt/work/dev/Website/";
         };
       };
-
-      programs.fzf.enableZshIntegration = true;
-      programs.zoxide = {
-        enable = true;
-        enableZshIntegration = true;
-        options = ["--cmd cd"];
-      };
     })
   ];
-
 }
