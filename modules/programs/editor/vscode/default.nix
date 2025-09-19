@@ -27,6 +27,7 @@
             # redhat.vscode-yaml
             # vadimcn.vscode-lldb
             rust-lang.rust-analyzer
+            vscjava.vscode-java-pack
             ms-vscode.cpptools
             ms-vscode.cmake-tools
             ms-vscode.makefile-tools

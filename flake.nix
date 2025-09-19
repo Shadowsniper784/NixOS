@@ -41,35 +41,9 @@
       url = "github:nix-community/nix4nvchad";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    nix-index-database = {
-      url = "github:nix-community/nix-index-database";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    nixvim = {
-      url = "github:Sly-Harvey/nixvim";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    spicetify-nix = {
-      url = "github:Gerg-L/spicetify-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    zen-browser = {
-      url = "github:maximoffua/zen-browser.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     libfprint-compiled = {
       url = "github:Shadowsniper784/fprintd-compiled";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-    nur.url = "github:nix-community/NUR";
-    betterfox = {
-      url = "github:yokoffing/Betterfox";
-      flake = false;
     };
   };
 
@@ -81,17 +55,17 @@
     inherit (self) outputs;
     settings = {
       # User configuration
-      username = "zer0"; # automatically set with install.sh and live-install.sh
-      editor = "nixvim"; # nixvim, vscode, helix, nvchad, neovim, emacs (WIP)
-      browser = "zen"; # firefox, floorp, zen
+      username = "shadow"; # automatically set with install.sh and live-install.sh
+      editor = "vscode"; # nixvim, vscode, helix, nvchad, neovim, emacs (WIP)
+      browser = "firefox"; # firefox, floorp, zen
       terminal = "kitty"; # kitty, alacritty, wezterm
       terminalFileManager = "yazi"; # yazi or lf
       sddmTheme = "purple_leaves"; # astronaut, black_hole, purple_leaves, jake_the_dog, hyprland_kath
       wallpaper = "kurzgesagt"; # see modules/themes/wallpapers
 
       # System configuration
-      videoDriver = "nvidia"; # CHOOSE YOUR GPU DRIVERS (nvidia, amdgpu or intel)
-      hostname = "NixOS"; # CHOOSE A HOSTNAME HERE
+      videoDriver = "intel"; # CHOOSE YOUR GPU DRIVERS (nvidia, amdgpu or intel)
+      hostname = "Laptop"; # CHOOSE A HOSTNAME HERE
       locale = "en_GB.UTF-8"; # CHOOSE YOUR LOCALE
       timezone = "Europe/London"; # CHOOSE YOUR TIMEZONE
       kbdLayout = "gb"; # CHOOSE YOUR KEYBOARD LAYOUT
@@ -113,6 +87,16 @@
         system = forAllSystems (system: system);
         specialArgs = {inherit self inputs outputs;} // settings;
         modules = [./hosts/Default/configuration.nix];
+      };
+      Laptop = nixpkgs.lib.nixosSystem {
+        system = forAllSystems (system: system);
+        specialArgs = {inherit self inputs outputs;} // settings;
+        modules = [./hosts/Laptop/configuration.nix];
+      };
+      Desktop = nixpkgs.lib.nixosSystem {
+        system = forAllSystems (system: system);
+        specialArgs = {inherit self inputs outputs;} // settings;
+        modules = [./hosts/Desktop/configuration.nix];
       };
     };
   };
