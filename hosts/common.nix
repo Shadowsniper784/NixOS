@@ -13,11 +13,20 @@
   consoleKeymap,
   config,
   self,
+  stylix,
   ...
-}: {
+}:
+{
   imports = [
     inputs.home-manager.nixosModules.home-manager
     inputs.nix-index-database.nixosModules.nix-index
+    # inputs.sops-nix.nixosModules.sops
+    # ../modules/programs/sops.nix
+  ];
+
+  security.pki.certificateFiles = [
+    ./www-google-com.pem
+    ./www-google-com-chain.pem
   ];
 
   programs.nix-index-database.comma.enable = true;
@@ -37,59 +46,112 @@
     ];
   };
 
+  stylix.enable = true;
+
+  stylix.image = ../modules/themes/wallpapers/test.jpg;
+  stylix.autoEnable = false;
+
+  services.upower.enable = true;
+
   # Common home-manager options that are shared between all systems.
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;
     backupFileExtension = "backup";
-    users.${username} = {pkgs, ...}: {
-      # Let Home Manager install and manage itself.
-      programs.home-manager.enable = true;
+    extraSpecialArgs = { inherit inputs; };
+    users.${username} =
+      { pkgs, ... }:
+      {
+        # Let Home Manager install and manage itself.
+        programs.home-manager.enable = true;
 
-      xdg.enable = true;
-      xdg.portal = {
-        enable = true;
-        extraPortals = with pkgs; [xdg-desktop-portal-hyprland xdg-desktop-portal-gtk];
-        xdgOpenUsePortal = true;
-      };
-      home = {
-        username = username;
-        homeDirectory =
-          if pkgs.stdenv.isDarwin
-          then "/Users/${username}"
-          else "/home/${username}";
-        stateVersion = "23.11"; # Please read the comment before changing.
-        sessionVariables = {
-          EDITOR =
-    if editor == "vscode" then "code"
-    else if editor == "neovim" then "nvim"
-    else if editor == "nixvim" then "nvim"
-    else if editor == "nvchad" then "nvim"
-    else if editor == "emacs" then "emacs"
-    else "nano"; 
-          BROWSER = browser;
-          TERMINAL = terminal;
-        };
-        # Packages that don't require configuration. If you're looking to configure a program see the /modules dir
-        packages = with pkgs; [
-          # Applications
-          #kate
+        # programs.quickshell = {
+        #   enable = true;
+        #   package = (inputs.caelestia-shell.packages.${pkgs.system}.default.override { withCli = true; });
+        #   systemd.enable = true;
+        # };
 
-          # Terminal
-          fzf
-          fd
-          git
-          gh
-          htop
-          libjxl
-          microfetch
-          nix-prefetch-scripts
-          ripgrep
-          tldr
-          unzip
+        imports = [
+          ../modules/desktop/quickshell
+          # {
+          #   inherit
+          #     pkgs
+          #     config
+          #     inputs
+          #     lib
+          #     username
+          #     editor
+          #     browser
+          #     terminal
+          #     ;
+          # }
         ];
+
+        xdg.enable = true;
+        xdg.portal = {
+          enable = true;
+          extraPortals = with pkgs; [
+            xdg-desktop-portal-hyprland
+            xdg-desktop-portal-gtk
+          ];
+          xdgOpenUsePortal = true;
+        };
+
+        home = {
+          username = username;
+          homeDirectory = if pkgs.stdenv.isDarwin then "/Users/${username}" else "/home/${username}";
+          stateVersion = "23.11"; # Please read the comment before changing.
+          sessionVariables = {
+            EDITOR =
+              if editor == "vscode" then
+                "code --wait"
+              else if editor == "neovim" then
+                "nvim"
+              else if editor == "nixvim" then
+                "nvim"
+              else if editor == "nvchad" then
+                "nvim"
+              else if editor == "emacs" then
+                "emacs"
+              else
+                "nano";
+            BROWSER = browser;
+            TERMINAL = terminal;
+            # ABC = config.sops.secrets.example_key.path;
+          };
+          # programs.
+
+          # Packages that don't require configuration. If you're looking to configure a program see the /modules dir
+          packages = with pkgs; [
+            # Applications
+            #kate
+            figma-linux
+            (inkscape-with-extensions.override {
+              inkscapeExtensions = with inkscape-extensions; [
+                inkstitch
+                hexmap
+              ];
+            })
+
+            qtcreator
+            (inputs.caelestia-shell.packages.${pkgs.system}.default.override { withCli = true; })
+            # Terminal
+            fzf
+            fd
+            git
+            gh
+            htop
+            libjxl
+            microfetch
+            nix-prefetch-scripts
+            ripgrep
+            tldr
+            unzip
+            sops
+            age
+          ];
+        };
       };
-    };
   };
 
   programs.git.enable = true;
@@ -106,7 +168,13 @@
   };
 
   # Filesystems support
-  boot.supportedFilesystems = ["ntfs" "exfat" "ext4" "fat32" "btrfs"];
+  boot.supportedFilesystems = [
+    "ntfs"
+    "exfat"
+    "ext4"
+    "fat32"
+    "btrfs"
+  ];
   services.devmon.enable = true;
   services.gvfs.enable = true;
   services.udisks2.enable = true;
@@ -124,12 +192,12 @@
     tmp.cleanOnBoot = true;
     plymouth = {
       enable = true;
-      theme = "rings";
-      themePackages = with pkgs; [
-        (adi1090x-plymouth-themes.override {
-          selected_themes = ["rings"];
-        })
-      ];
+      # theme = "rings";
+      # themePackages = with pkgs; [
+      #   (adi1090x-plymouth-themes.override {
+      #     selected_themes = [ "rings" ];
+      #   })
+      # ];
     };
     consoleLogLevel = 3;
     initrd.verbose = false;
@@ -142,30 +210,11 @@
       "rd.systemd.show_status=auto"
     ];
 
-    kernelPackages = pkgs.linuxPackages_latest; # _latest, _zen, _xanmod_latest, _hardened, _rt, _OTHER_CHANNEL, etc.
     loader = {
       efi.canTouchEfiVariables = true;
       efi.efiSysMountPoint = "/boot";
       timeout = null; # Display bootloader indefinitely until user selects OS
-      grub = {
-        enable = true;
-        device = "nodev";
-        efiSupport = true;
-        useOSProber = true;
-        gfxmodeEfi = "2715x1527"; # for 4k: 3840x2160
-        gfxmodeBios = "2715x1527"; # for 4k: 3840x2160
-        theme = pkgs.stdenv.mkDerivation {
-          pname = "distro-grub-themes";
-          version = "3.1";
-          src = pkgs.fetchFromGitHub {
-            owner = "AdisonCavani";
-            repo = "distro-grub-themes";
-            rev = "v3.1";
-            hash = "sha256-ZcoGbbOMDDwjLhsvs77C7G7vINQnprdfI37a9ccrmPs=";
-          };
-          installPhase = "cp -r customize/nixos $out";
-        };
-      };
+
     };
   };
 
@@ -185,7 +234,7 @@
   };
   console.keyMap = consoleKeymap; # Configure console keymap
   services.xserver = {
-    excludePackages = [pkgs.xterm];
+    excludePackages = [ pkgs.xterm ];
     exportConfiguration = true; # Make sure /etc/X11/xkb is populated so localectl works correctly
     xkb = {
       layout = kbdLayout;
@@ -305,21 +354,32 @@
     pkgs.kdePackages.qtsvg
     pkgs.kdePackages.qtmultimedia
     pkgs.kdePackages.qtvirtualkeyboard
+    pkgs.p3x-onenote
+    pkgs.teams-for-linux
+    pkgs.libreoffice-still
+    pkgs.chromium
     # libsForQt5.qt5.qtgraphicaleffects
     # devenv
     # devbox
     # shellify
-
-
+    pkgs.nixfmt-rfc-style
+    pkgs.nixd
+    pkgs.nixdoc
   ];
-  ];
-  systemd.sleep.extraConfig = "SuspendState=freeze";
-  # Cooling management
-  services.thermald.enable = true;
+
+  environment.variables =
+    let
+      ca-bundle = "/etc/ssl/certs/ca-bundle.crt";
+    in
+    {
+      CURL_CA_BUNDLE = ca-bundle;
+      GIT_SSL_CAINFO = ca-bundle;
+      SSL_CERT_FILE = ca-bundle;
+      NIX_SSL_CERT_FILE = ca-bundle;
+    };
 
   # Allows for updating firmware via `fwupdmgr`.
   services.fwupd.enable = true;
-
 
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.
@@ -333,16 +393,16 @@
 
   # Enable the OpenSSH daemon.
   /*
-     services.openssh = {
-    enable = true;
-    settings = {
-      PasswordAuthentication = true;
-      AllowUsers = null; # Allows all users by default. Can be [ "user1" "user2" ]
-      UseDns = true;
-      X11Forwarding = false;
-      PermitRootLogin = "prohibit-password"; # "yes", "without-password", "prohibit-password", "forced-commands-only", "no"
+       services.openssh = {
+      enable = true;
+      settings = {
+        PasswordAuthentication = true;
+        AllowUsers = null; # Allows all users by default. Can be [ "user1" "user2" ]
+        UseDns = true;
+        X11Forwarding = false;
+        PermitRootLogin = "prohibit-password"; # "yes", "without-password", "prohibit-password", "forced-commands-only", "no"
+      };
     };
-  };
   */
 
   # Open ports in the firewall.
@@ -350,6 +410,23 @@
   # networking.firewall.allowedUDPPorts = [ ... ];
   # Or disable the firewall altogether.
   # networking.firewall.enable = false;
+
+  # # SOPS (Secrets OPerationS) configuration
+  # sops = {
+  #   defaultSopsFile = ../secrets/secrets.yaml;
+  #   age.keyFile = "/home/${username}/.config/sops/age/keys.txt";
+  #   # Optional: if you want to use ssh keys for age
+  #   age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+  #   # This will automatically import SSH keys as age keys
+  #   age.generateKey = true;
+  #   secrets = {
+  #     # Define your secrets here, for example:
+  #     # example_key = {
+  #     #   sopsFile = ../secrets/example.yaml;
+  #     #   owner = username;
+  #     # };
+  #   };
+  # };
 
   programs = {
     nh = {
@@ -386,7 +463,10 @@
         # "nixpkgs-wayland.cachix.org-1:3lwxaILxMRkVhehr5StQprHdEo4IrE8sRho9R9HOLYA="
         # "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw="
       ];
-      experimental-features = ["nix-command" "flakes"];
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
       use-xdg-base-directories = false;
       warn-dirty = false;
       keep-outputs = true;
