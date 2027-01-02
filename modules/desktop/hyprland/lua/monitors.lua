@@ -12,7 +12,7 @@ hl.monitor({
 })
 hl.monitor({
 	output = "desc:Microstep MAG 271QP X28 0x01010101",
-	mode = "preferred",
+	mode = "2560x1440@280",
 	position = "0x0",
 	scale = 1.25,
 })
